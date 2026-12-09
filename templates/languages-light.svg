@@ -1,0 +1,28 @@
+<svg width="424" height="216" viewBox="0 0 424 216" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Languages Used">
+  <defs>
+    <clipPath id="barClip">
+      <rect x="24" y="60" width="376" height="8" rx="4" />
+    </clipPath>
+  </defs>
+  <style>
+    .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+    .mono { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace; }
+  </style>
+
+  <!-- Card frame -->
+  <rect x="0.5" y="0.5" width="423" height="215" rx="6" fill="#f4f7fb" stroke="#142030" stroke-opacity="0.16" />
+
+  <!-- Header -->
+  <text x="24" y="32" class="sans" font-size="14" font-weight="600" fill="#142030" letter-spacing="-0.01em">Top Languages</text>
+  <text x="400" y="32" text-anchor="end" class="mono" font-size="10.5" fill="#4e6175">by repository size</text>
+  <line x1="24" y1="45" x2="400" y2="45" stroke="#142030" stroke-opacity="0.12" />
+
+  <!-- Segmented progress bar -->
+  <rect x="24" y="60" width="376" height="8" rx="4" fill="#e8eef6" />
+  <g clip-path="url(#barClip)">
+{{ progress_rects }}
+  </g>
+
+  <!-- Two-column language breakdown (top 8) -->
+{{ lang_items }}
+</svg>

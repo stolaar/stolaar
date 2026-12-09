@@ -1,0 +1,33 @@
+<svg width="424" height="216" viewBox="0 0 424 216" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="{{ name }}'s GitHub Overview">
+  <style>
+    .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+    .mono { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace; }
+  </style>
+
+  <!-- Card frame -->
+  <rect x="0.5" y="0.5" width="423" height="215" rx="6" fill="#0b1119" stroke="#f0f5fc" stroke-opacity="0.16" />
+
+  <!-- Header -->
+  <text x="24" y="32" class="sans" font-size="14" font-weight="600" fill="#f0f5fc" letter-spacing="-0.01em">GitHub Activity</text>
+  <text x="400" y="32" text-anchor="end" class="mono" font-size="10.5" fill="#77e3f0">@stolaar</text>
+  <line x1="24" y1="45" x2="400" y2="45" stroke="#f0f5fc" stroke-opacity="0.12" />
+
+  <!-- Stat rows -->
+  <text x="24" y="70" class="sans" font-size="12.5" fill="#a0afc0">All-time contributions</text>
+  <text x="400" y="70" text-anchor="end" class="mono" font-size="13" font-weight="600" fill="#f0f5fc">{{ contributions }}</text>
+
+  <text x="24" y="96" class="sans" font-size="12.5" fill="#a0afc0">Lines of code changed</text>
+  <text x="400" y="96" text-anchor="end" class="mono" font-size="13" font-weight="600" fill="#77e3f0">{{ lines_changed }}</text>
+
+  <text x="24" y="122" class="sans" font-size="12.5" fill="#a0afc0">Repositories contributed to</text>
+  <text x="400" y="122" text-anchor="end" class="mono" font-size="13" font-weight="600" fill="#f0f5fc">{{ repos }}</text>
+
+  <text x="24" y="148" class="sans" font-size="12.5" fill="#a0afc0">Stars earned</text>
+  <text x="400" y="148" text-anchor="end" class="mono" font-size="13" font-weight="600" fill="#f0f5fc">{{ stars }}</text>
+
+  <text x="24" y="174" class="sans" font-size="12.5" fill="#a0afc0">Forks</text>
+  <text x="400" y="174" text-anchor="end" class="mono" font-size="13" font-weight="600" fill="#f0f5fc">{{ forks }}</text>
+
+  <text x="24" y="200" class="sans" font-size="12.5" fill="#a0afc0">Repository views (14d)</text>
+  <text x="400" y="200" text-anchor="end" class="mono" font-size="13" font-weight="600" fill="#f0f5fc">{{ views }}</text>
+</svg>
