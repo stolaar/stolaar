@@ -28,7 +28,6 @@ def render_overview_svgs(
     forks: str,
     contributions: str,
     lines_changed: str,
-    views: str,
     repos: str,
 ) -> None:
     """
@@ -41,7 +40,6 @@ def render_overview_svgs(
         "{{ forks }}": forks,
         "{{ contributions }}": contributions,
         "{{ lines_changed }}": lines_changed,
-        "{{ views }}": views,
         "{{ repos }}": repos,
     }
 
@@ -127,15 +125,15 @@ async def generate_overview(s: Stats) -> None:
     Generate dark and light SVG badges with summary statistics
     :param s: Represents user's GitHub statistics
     """
-    changed = (await s.lines_changed)[0] + (await s.lines_changed)[1]
+    lines_changed = await s.lines_changed
+    changed = lines_changed[0] + lines_changed[1]
     render_overview_svgs(
         name=await s.name,
         stars=f"{await s.stargazers:,}",
         forks=f"{await s.forks:,}",
         contributions=f"{await s.total_contributions:,}",
         lines_changed=f"{changed:,}",
-        views=f"{await s.views:,}",
-        repos=f"{len(await s.repos):,}",
+        repos=f"{len(await s.all_repos):,}",
     )
 
 

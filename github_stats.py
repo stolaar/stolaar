@@ -127,6 +127,9 @@ class Queries(object):
       }}
       nodes {{
         nameWithOwner
+        owner {{
+          login
+        }}
         stargazers {{
           totalCount
         }}
@@ -163,19 +166,6 @@ class Queries(object):
       }}
       nodes {{
         nameWithOwner
-        stargazers {{
-          totalCount
-        }}
-        forkCount
-        languages(first: 10, orderBy: {{field: SIZE, direction: DESC}}) {{
-          edges {{
-            size
-            node {{
-              name
-              color
-            }}
-          }}
-        }}
       }}
     }}
   }}
@@ -246,13 +236,16 @@ class Stats(object):
         self.queries = Queries(username, access_token, session)
 
         self._name = None
+        self._login = None
         self._stargazers = None
         self._forks = None
         self._total_contributions = None
         self._languages = None
         self._repos = None
+        self._all_repos = None
         self._lines_changed = None
         self._views = None
+        self._stats_lock: Optional[asyncio.Lock] = None
 
     async def to_str(self) -> str:
         """
@@ -267,7 +260,7 @@ class Stats(object):
 Stargazers: {await self.stargazers:,}
 Forks: {await self.forks:,}
 All-time contributions: {await self.total_contributions:,}
-Repositories with contributions: {len(await self.repos)}
+Repositories with contributions: {len(await self.all_repos)}
 Lines of code added: {lines_changed[0]:,}
 Lines of code deleted: {lines_changed[1]:,}
 Lines of code changed: {lines_changed[0] + lines_changed[1]:,}
@@ -279,83 +272,109 @@ Languages:
         """
         Get lots of summary statistics using one big query. Sets many attributes
         """
-        self._stargazers = 0
-        self._forks = 0
-        self._languages = dict()
-        self._repos = set()
+        if self._stats_lock is None:
+            self._stats_lock = asyncio.Lock()
 
-        next_owned = None
-        next_contrib = None
-        while True:
-            raw_results = await self.queries.query(
-                Queries.repos_overview(owned_cursor=next_owned,
-                                       contrib_cursor=next_contrib)
-            )
-            raw_results = raw_results if raw_results is not None else {}
+        async with self._stats_lock:
+            if self._repos is not None:
+                return
 
-            self._name = (raw_results
-                          .get("data", {})
-                          .get("viewer", {})
-                          .get("name", None))
-            if self._name is None:
-                self._name = (raw_results
-                              .get("data", {})
-                              .get("viewer", {})
-                              .get("login", "No Name"))
+            stargazers = 0
+            forks = 0
+            languages: Dict = dict()
+            repos: Set[str] = set()
+            all_repos: Set[str] = set()
+            name_val = None
+            login_val = self.username
 
-            contrib_repos = (raw_results
-                             .get("data", {})
-                             .get("viewer", {})
-                             .get("repositoriesContributedTo", {}))
-            owned_repos = (raw_results
-                           .get("data", {})
-                           .get("viewer", {})
-                           .get("repositories", {}))
+            next_owned = None
+            next_contrib = None
+            has_next_owned = True
+            has_next_contrib = True
+            while has_next_owned or has_next_contrib:
+                raw_results = await self.queries.query(
+                    Queries.repos_overview(owned_cursor=next_owned,
+                                           contrib_cursor=next_contrib)
+                )
+                raw_results = raw_results if raw_results is not None else {}
+                viewer = raw_results.get("data", {}).get("viewer", {})
 
-            repos = owned_repos.get("nodes", [])
-            if not self._ignore_forked_repos:
-                repos += contrib_repos.get("nodes", [])
+                if viewer.get("login"):
+                    login_val = viewer.get("login")
+                if viewer.get("name"):
+                    name_val = viewer.get("name")
+                elif name_val is None and login_val:
+                    name_val = login_val
 
-            for repo in repos:
-                if repo is None:
-                    continue
-                name = repo.get("nameWithOwner")
-                if name in self._repos or name in self._exclude_repos:
-                    continue
-                self._repos.add(name)
-                self._stargazers += repo.get("stargazers").get("totalCount", 0)
-                self._forks += repo.get("forkCount", 0)
+                owned_repos = viewer.get("repositories", {}) if has_next_owned else {}
+                contrib_repos = (
+                    viewer.get("repositoriesContributedTo", {})
+                    if has_next_contrib
+                    else {}
+                )
 
-                for lang in repo.get("languages", {}).get("edges", []):
-                    name = lang.get("node", {}).get("name", "Other")
-                    languages = await self.languages
-                    if name in self._exclude_langs: continue
-                    if name in languages:
-                        languages[name]["size"] += lang.get("size", 0)
-                        languages[name]["occurrences"] += 1
-                    else:
-                        languages[name] = {
-                            "size": lang.get("size", 0),
-                            "occurrences": 1,
-                            "color": lang.get("node", {}).get("color")
-                        }
+                for repo in owned_repos.get("nodes", []) or []:
+                    if repo is None:
+                        continue
+                    repo_name = repo.get("nameWithOwner")
+                    if not repo_name or repo_name in self._exclude_repos:
+                        continue
+                    all_repos.add(repo_name)
 
-            if owned_repos.get("pageInfo", {}).get("hasNextPage", False) or \
-                    contrib_repos.get("pageInfo", {}).get("hasNextPage", False):
-                next_owned = (owned_repos
-                              .get("pageInfo", {})
-                              .get("endCursor", next_owned))
-                next_contrib = (contrib_repos
-                                .get("pageInfo", {})
-                                .get("endCursor", next_contrib))
-            else:
-                break
+                    owner_login = (repo.get("owner") or {}).get("login", "")
+                    if login_val and owner_login.lower() != login_val.lower():
+                        continue
+                    if repo_name in repos:
+                        continue
 
-        # TODO: Improve languages to scale by number of contributions to
-        #       specific filetypes
-        langs_total = sum([v.get("size", 0) for v in self._languages.values()])
-        for k, v in self._languages.items():
-            v["prop"] = 100 * (v.get("size", 0) / langs_total)
+                    repos.add(repo_name)
+                    stargazers += (repo.get("stargazers") or {}).get("totalCount", 0)
+                    forks += repo.get("forkCount", 0)
+
+                    for lang in (repo.get("languages") or {}).get("edges", []) or []:
+                        lang_node = lang.get("node") or {}
+                        lang_name = lang_node.get("name", "Other")
+                        if lang_name in self._exclude_langs:
+                            continue
+                        if lang_name in languages:
+                            languages[lang_name]["size"] += lang.get("size", 0)
+                            languages[lang_name]["occurrences"] += 1
+                        else:
+                            languages[lang_name] = {
+                                "size": lang.get("size", 0),
+                                "occurrences": 1,
+                                "color": lang_node.get("color"),
+                            }
+
+                for repo in contrib_repos.get("nodes", []) or []:
+                    if repo is None:
+                        continue
+                    repo_name = repo.get("nameWithOwner")
+                    if not repo_name or repo_name in self._exclude_repos:
+                        continue
+                    all_repos.add(repo_name)
+
+                owned_page = owned_repos.get("pageInfo") or {}
+                contrib_page = contrib_repos.get("pageInfo") or {}
+                has_next_owned = bool(owned_page.get("hasNextPage", False))
+                has_next_contrib = bool(contrib_page.get("hasNextPage", False))
+                if owned_page.get("endCursor"):
+                    next_owned = owned_page.get("endCursor")
+                if contrib_page.get("endCursor"):
+                    next_contrib = contrib_page.get("endCursor")
+
+            langs_total = sum([v.get("size", 0) for v in languages.values()])
+            if langs_total > 0:
+                for v in languages.values():
+                    v["prop"] = 100 * (v.get("size", 0) / langs_total)
+
+            self._login = login_val
+            self._name = name_val if name_val is not None else "No Name"
+            self._stargazers = stargazers
+            self._forks = forks
+            self._languages = languages
+            self._repos = repos
+            self._all_repos = all_repos
 
     @property
     async def name(self) -> str:
@@ -413,15 +432,26 @@ Languages:
         return {k: v.get("prop", 0) for (k, v) in self._languages.items()}
 
     @property
-    async def repos(self) -> List[str]:
+    async def repos(self) -> Set[str]:
         """
-        :return: list of names of user's repos
+        :return: set of names of user's personal repositories
         """
         if self._repos is not None:
             return self._repos
         await self.get_stats()
         assert(self._repos is not None)
         return self._repos
+
+    @property
+    async def all_repos(self) -> Set[str]:
+        """
+        :return: set of names of all repositories the user owns or contributed to
+        """
+        if self._all_repos is not None:
+            return self._all_repos
+        await self.get_stats()
+        assert(self._all_repos is not None)
+        return self._all_repos
 
     @property
     async def total_contributions(self) -> int:
@@ -455,15 +485,19 @@ Languages:
             return self._lines_changed
         additions = 0
         deletions = 0
-        for repo in await self.repos:
+        repos = await self.repos
+        login = (self._login or self.username or "").lower()
+        for repo in repos:
             r = await self.queries.query_rest(f"/repos/{repo}/stats/contributors")
+            if not isinstance(r, list):
+                continue
             for author_obj in r:
                 # Handle malformed response from the API by skipping this repo
                 if (not isinstance(author_obj, dict)
                         or not isinstance(author_obj.get("author", {}), dict)):
                     continue
                 author = author_obj.get("author", {}).get("login", "")
-                if author != self.username:
+                if author.lower() != login:
                     continue
 
                 for week in author_obj.get("weeks", []):
