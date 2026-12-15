@@ -20,24 +20,24 @@
   <!-- Segmented progress bar -->
   <rect x="24" y="60" width="376" height="8" rx="4" fill="#101925" />
   <g clip-path="url(#barClip)">
-    <rect x="24.00" y="60" width="271.61" height="8" fill="#f1e05a" />
-    <rect x="295.11" y="60" width="51.51" height="8" fill="#3178c6" />
-    <rect x="346.12" y="60" width="35.53" height="8" fill="#00ADD8" />
-    <rect x="381.15" y="60" width="7.77" height="8" fill="#663399" />
-    <rect x="388.42" y="60" width="3.08" height="8" fill="#e34c26" />
-    <rect x="391.00" y="60" width="2.38" height="8" fill="#3572A5" />
-    <rect x="392.89" y="60" width="2.09" height="8" fill="#dea584" />
-    <rect x="394.48" y="60" width="2.06" height="8" fill="#A97BFF" />
-    <rect x="396.04" y="60" width="1.69" height="8" fill="#ff5a03" />
-    <rect x="397.23" y="60" width="1.22" height="8" fill="#000080" />
-    <rect x="397.95" y="60" width="1.08" height="8" fill="#89e051" />
-    <rect x="398.53" y="60" width="1.04" height="8" fill="#c6538c" />
-    <rect x="399.07" y="60" width="0.85" height="8" fill="#427819" />
-    <rect x="399.41" y="60" width="0.76" height="8" fill="#384d54" />
+    <rect x="24.00" y="60" width="268.72" height="8" fill="#f1e05a" />
+    <rect x="292.22" y="60" width="50.97" height="8" fill="#3178c6" />
+    <rect x="342.69" y="60" width="35.16" height="8" fill="#00ADD8" />
+    <rect x="377.35" y="60" width="7.69" height="8" fill="#663399" />
+    <rect x="384.54" y="60" width="5.48" height="8" fill="#3572A5" />
+    <rect x="389.52" y="60" width="3.89" height="8" fill="#e34c26" />
+    <rect x="392.91" y="60" width="2.07" height="8" fill="#dea584" />
+    <rect x="394.48" y="60" width="2.05" height="8" fill="#A97BFF" />
+    <rect x="396.03" y="60" width="1.68" height="8" fill="#ff5a03" />
+    <rect x="397.21" y="60" width="1.21" height="8" fill="#000080" />
+    <rect x="397.92" y="60" width="1.13" height="8" fill="#89e051" />
+    <rect x="398.55" y="60" width="1.03" height="8" fill="#c6538c" />
+    <rect x="399.08" y="60" width="0.84" height="8" fill="#427819" />
+    <rect x="399.42" y="60" width="0.76" height="8" fill="#384d54" />
     <rect x="399.68" y="60" width="0.65" height="8" fill="#336790" />
     <rect x="399.83" y="60" width="0.56" height="8" fill="#41b883" />
     <rect x="399.89" y="60" width="0.55" height="8" fill="#F05138" />
-    <rect x="399.94" y="60" width="0.53" height="8" fill="#1d365d" />
+    <rect x="399.94" y="60" width="0.52" height="8" fill="#1d365d" />
     <rect x="399.96" y="60" width="0.52" height="8" fill="#b07219" />
     <rect x="399.99" y="60" width="0.51" height="8" fill="#701516" />
   </g>
@@ -45,26 +45,26 @@
   <!-- Two-column language breakdown (top 8) -->
   <circle cx="28" cy="92" r="4" fill="#f1e05a" />
   <text x="40" y="96" class="sans" font-size="12.5" fill="#f0f5fc">JavaScript</text>
-  <text x="200" y="96" text-anchor="end" class="mono" font-size="12" fill="#a0afc0">72.10%</text>
+  <text x="200" y="96" text-anchor="end" class="mono" font-size="12" fill="#a0afc0">71.34%</text>
   <circle cx="228" cy="92" r="4" fill="#3178c6" />
   <text x="240" y="96" class="sans" font-size="12.5" fill="#f0f5fc">TypeScript</text>
-  <text x="400" y="96" text-anchor="end" class="mono" font-size="12" fill="#a0afc0">13.57%</text>
+  <text x="400" y="96" text-anchor="end" class="mono" font-size="12" fill="#a0afc0">13.42%</text>
   <circle cx="28" cy="120" r="4" fill="#00ADD8" />
   <text x="40" y="124" class="sans" font-size="12.5" fill="#f0f5fc">Go</text>
-  <text x="200" y="124" text-anchor="end" class="mono" font-size="12" fill="#a0afc0">9.32%</text>
+  <text x="200" y="124" text-anchor="end" class="mono" font-size="12" fill="#a0afc0">9.22%</text>
   <circle cx="228" cy="120" r="4" fill="#663399" />
   <text x="240" y="124" class="sans" font-size="12.5" fill="#f0f5fc">CSS</text>
-  <text x="400" y="124" text-anchor="end" class="mono" font-size="12" fill="#a0afc0">1.93%</text>
-  <circle cx="28" cy="148" r="4" fill="#e34c26" />
-  <text x="40" y="152" class="sans" font-size="12.5" fill="#f0f5fc">HTML</text>
-  <text x="200" y="152" text-anchor="end" class="mono" font-size="12" fill="#a0afc0">0.69%</text>
-  <circle cx="228" cy="148" r="4" fill="#3572A5" />
-  <text x="240" y="152" class="sans" font-size="12.5" fill="#f0f5fc">Python</text>
-  <text x="400" y="152" text-anchor="end" class="mono" font-size="12" fill="#a0afc0">0.50%</text>
+  <text x="400" y="124" text-anchor="end" class="mono" font-size="12" fill="#a0afc0">1.91%</text>
+  <circle cx="28" cy="148" r="4" fill="#3572A5" />
+  <text x="40" y="152" class="sans" font-size="12.5" fill="#f0f5fc">Python</text>
+  <text x="200" y="152" text-anchor="end" class="mono" font-size="12" fill="#a0afc0">1.32%</text>
+  <circle cx="228" cy="148" r="4" fill="#e34c26" />
+  <text x="240" y="152" class="sans" font-size="12.5" fill="#f0f5fc">HTML</text>
+  <text x="400" y="152" text-anchor="end" class="mono" font-size="12" fill="#a0afc0">0.90%</text>
   <circle cx="28" cy="176" r="4" fill="#dea584" />
   <text x="40" y="180" class="sans" font-size="12.5" fill="#f0f5fc">Rust</text>
   <text x="200" y="180" text-anchor="end" class="mono" font-size="12" fill="#a0afc0">0.42%</text>
   <circle cx="228" cy="176" r="4" fill="#A97BFF" />
   <text x="240" y="180" class="sans" font-size="12.5" fill="#f0f5fc">Kotlin</text>
-  <text x="400" y="180" text-anchor="end" class="mono" font-size="12" fill="#a0afc0">0.42%</text>
+  <text x="400" y="180" text-anchor="end" class="mono" font-size="12" fill="#a0afc0">0.41%</text>
 </svg>
